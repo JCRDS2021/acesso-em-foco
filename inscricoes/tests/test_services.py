@@ -82,6 +82,15 @@ class InscricaoTests(TestCase):
         self.assertEqual(Estudante.objects.filter(email="x@exemplo.com").count(), 1)
         self.assertEqual(insc.estudante.inscricoes.count(), 2)
 
+    def test_inscricao_nao_sobrescreve_dados_de_estudante_existente(self):
+        original = inscricao_concluida("seguro@exemplo.com", ano=2026).estudante
+        insc = services.iniciar_inscricao(2027)
+        invasor = {**DADOS, "email": "seguro@exemplo.com", "nome_completo": "Pessoa Falsa", "whatsapp": "11999999999"}
+        services.concluir_inscricao(insc, invasor, hoje=HOJE)
+        original.refresh_from_db()
+        self.assertEqual(original.nome_completo, "Maria da Silva")
+        self.assertEqual(original.whatsapp, "41912345678")
+
     def test_nao_conclui_duas_vezes(self):
         insc = inscricao_concluida()
         with self.assertRaises(services.ErroDeRegra):

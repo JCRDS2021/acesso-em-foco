@@ -87,14 +87,13 @@ def concluir_inscricao(inscricao, dados, hoje=None):
 
     try:
         with transaction.atomic():
-            estudante, criado = Estudante.objects.get_or_create(
+            # Se o e-mail já existe (estudante de outra turma), reaproveita o cadastro SEM alterar
+            # os dados: quem só conhece o e-mail não pode trocar nome/WhatsApp de outra pessoa.
+            # Mudanças de contato devem ser feitas pela coordenação.
+            estudante, _ = Estudante.objects.get_or_create(
                 email=limpos["email"],
                 defaults={k: v for k, v in limpos.items() if k != "email"},
             )
-            if not criado:  # estudante de outra turma: atualiza contatos
-                for campo in ("nome_completo", "whatsapp", "data_nascimento", "escola_origem"):
-                    setattr(estudante, campo, limpos[campo])
-                estudante.save()
             inscricao.estudante = estudante
             inscricao.status = Inscricao.Status.CONCLUIDA
             inscricao.situacao_curso = Inscricao.Situacao.ATIVO
