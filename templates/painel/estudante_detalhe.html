@@ -1,0 +1,42 @@
+{% extends "painel/base_painel.html" %}
+{% block titulo %}{{ estudante.nome_completo }}{% endblock %}
+{% block conteudo %}
+<div class="container py-4" style="max-width: 760px;">
+  <a href="{% url 'painel:estudantes' %}">← Voltar à lista</a>
+  <h1 class="h3 mt-2">{{ estudante.nome_completo }}</h1>
+  {% if faltas >= 1 %}<p class="text-danger fw-semibold">{{ faltas }} falta{{ faltas|pluralize }} seguida{{ faltas|pluralize }}.</p>{% endif %}
+
+  <dl class="row bg-white rounded p-3">
+    <dt class="col-sm-4">E-mail</dt><dd class="col-sm-8">{{ estudante.email }}</dd>
+    <dt class="col-sm-4">WhatsApp</dt><dd class="col-sm-8">{{ estudante.whatsapp }}
+      <a class="btn btn-sm btn-verde ms-2" href="{{ whatsapp_link }}" target="_blank" rel="noopener">Chamar no WhatsApp</a></dd>
+    <dt class="col-sm-4">Nascimento</dt><dd class="col-sm-8">{{ estudante.data_nascimento|date:"d/m/Y" }}</dd>
+    <dt class="col-sm-4">Escola</dt><dd class="col-sm-8">{{ estudante.escola_origem }}</dd>
+    <dt class="col-sm-4">Situação</dt><dd class="col-sm-8 mb-0">{{ insc.get_situacao_curso_display }}</dd>
+  </dl>
+
+  <form method="post" action="{% url 'painel:alterar_situacao' insc.pk %}" class="row g-2 align-items-end mb-4">{% csrf_token %}
+    <div class="col-8"><label for="situacao" class="form-label">Alterar situação</label>
+      <select id="situacao" name="situacao" class="form-select">
+        {% for valor, rotulo in situacoes %}<option value="{{ valor }}" {% if insc.situacao_curso == valor %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+      </select></div>
+    <div class="col-4"><button class="btn btn-verde w-100" style="min-height:48px" type="submit">Salvar</button></div>
+  </form>
+
+  <h2 class="h5">Últimas aulas</h2>
+  <ul class="list-group mb-4">
+    {% for p in participacoes %}
+      <li class="list-group-item d-flex justify-content-between"><span>{{ p.data_aula|date:"d/m/Y" }}</span>
+        <span class="{% if p.presente %}text-success{% else %}text-danger{% endif %} fw-semibold">{% if p.presente %}Presente{% else %}Faltou{% endif %}</span></li>
+    {% empty %}<li class="list-group-item text-muted">Nenhuma chamada registrada.</li>{% endfor %}
+  </ul>
+
+  <details>
+    <summary class="text-danger">Excluir dados deste estudante</summary>
+    <form method="post" action="{% url 'painel:excluir_estudante' insc.pk %}" class="mt-2">{% csrf_token %}
+      <p class="small">Use quando o estudante pedir a exclusão. Apaga cadastro, inscrições e presenças. Não pode ser desfeito.</p>
+      <button class="btn btn-danger" type="submit">Excluir definitivamente</button>
+    </form>
+  </details>
+</div>
+{% endblock %}
