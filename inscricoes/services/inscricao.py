@@ -1,8 +1,4 @@
-"""Camada de regras de negócio.
-
-As telas (views) chamam estas funções; elas não conhecem HTML.
-Assim as regras podem ser testadas sozinhas.
-"""
+"""Regras da inscrição: normalização, validação e conclusão."""
 import re
 from datetime import date
 
@@ -10,20 +6,11 @@ from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
-from .models import Estudante, Inscricao, Participacao
+from ..models import Estudante, Inscricao
+from .erros import ErroDeRegra
 
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
-
-class ErroDeRegra(Exception):
-    """Erro de regra de negócio. `erros` é um dict {campo: mensagem}."""
-
-    def __init__(self, erros):
-        super().__init__(erros)
-        self.erros = erros
-
-
-# ---------- utilidades ----------
 
 def normalizar_whatsapp(valor):
     """Deixa só dígitos e remove o código do país (55), se vier."""
@@ -100,14 +87,13 @@ def concluir_inscricao(inscricao, dados, hoje=None):
 
     try:
         with transaction.atomic():
-            estudante, criado = Estudante.objects.get_or_create(
+            # Se o e-mail já existe (estudante de outra turma), reaproveita o cadastro SEM alterar
+            # os dados: quem só conhece o e-mail não pode trocar nome/WhatsApp de outra pessoa.
+            # Mudanças de contato devem ser feitas pela coordenação.
+            estudante, _ = Estudante.objects.get_or_create(
                 email=limpos["email"],
                 defaults={k: v for k, v in limpos.items() if k != "email"},
             )
-            if not criado:  # estudante de outra turma: atualiza contatos
-                for campo in ("nome_completo", "whatsapp", "data_nascimento", "escola_origem"):
-                    setattr(estudante, campo, limpos[campo])
-                estudante.save()
             inscricao.estudante = estudante
             inscricao.status = Inscricao.Status.CONCLUIDA
             inscricao.situacao_curso = Inscricao.Situacao.ATIVO
@@ -116,72 +102,3 @@ def concluir_inscricao(inscricao, dados, hoje=None):
     except IntegrityError:
         raise ErroDeRegra({"email": "Este e-mail já está inscrito nesta turma."})
     return inscricao.estudante
-
-
-# ---------- participação ----------
-
-def registrar_participacao(inscricao, data_aula, presente, hoje=None):
-    if inscricao.status != Inscricao.Status.CONCLUIDA:
-        raise ErroDeRegra({"geral": "Só inscrições concluídas têm participação."})
-    if data_aula > (hoje or date.today()):
-        raise ErroDeRegra({"data_aula": "A data da aula não pode ser no futuro."})
-    registro, _ = Participacao.objects.update_or_create(
-        inscricao=inscricao, data_aula=data_aula, defaults={"presente": presente}
-    )
-    return registro
-
-
-def alterar_situacao(inscricao, situacao):
-    if situacao not in Inscricao.Situacao.values:
-        raise ErroDeRegra({"situacao": "Situação inválida."})
-    inscricao.situacao_curso = situacao
-    inscricao.save(update_fields=["situacao_curso"])
-
-
-# ---------- indicadores ----------
-
-def _percentual(parte, total):
-    return round(parte * 100 / total, 1) if total else None
-
-
-def indicadores(ano_turma=None):
-    ano = ano_turma or settings.TURMA_ANO_ATUAL
-    base = Inscricao.objects.filter(ano_turma=ano)
-    iniciadas = base.count()  # toda inscrição criada foi iniciada
-    concluidas = base.filter(status=Inscricao.Status.CONCLUIDA)
-    matriculados = concluidas.count()
-    desistentes = concluidas.filter(situacao_curso=Inscricao.Situacao.DESISTENTE).count()
-    return {
-        "ano": ano,
-        "iniciadas": iniciadas,
-        "concluidas": matriculados,
-        "desistentes": desistentes,
-        "ativos": matriculados - desistentes,
-        "taxa_conversao": _percentual(matriculados, iniciadas),
-        "taxa_permanencia": _percentual(matriculados - desistentes, matriculados),
-        "em_risco": len(estudantes_em_risco(ano)),
-    }
-
-
-def faltas_consecutivas(inscricao):
-    """Quantas faltas seguidas o estudante tem nas aulas mais recentes."""
-    total = 0
-    for p in inscricao.participacoes.order_by("-data_aula"):
-        if p.presente:
-            break
-        total += 1
-    return total
-
-
-def estudantes_em_risco(ano_turma=None):
-    """Inscrições ativas com faltas seguidas >= limite. Devolve lista de (inscricao, faltas)."""
-    ano = ano_turma or settings.TURMA_ANO_ATUAL
-    ativas = Inscricao.objects.filter(
-        ano_turma=ano, status=Inscricao.Status.CONCLUIDA, situacao_curso=Inscricao.Situacao.ATIVO
-    ).select_related("estudante")
-    resultado = []
-    for insc in ativas:
-        faltas = faltas_consecutivas(insc)
-        if faltas >= settings.FALTAS_PARA_ALERTA:
-            resultado.append((insc, faltas))
-    return sorted(resultado, key=lambda x: -x[1])

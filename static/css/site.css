@@ -52,3 +52,6 @@ body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-se
 .cartao-indicador.alerta { border-left-color: #B3261E; }
 .cartao-indicador.alerta .valor { color: #B3261E; }
 .tabela-painel { background: #fff; border-radius: .75rem; overflow: hidden; }
+
+/* Honeypot anti-robô: fora da tela, invisível para pessoas e leitores de tela */
+.campo-armadilha { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }

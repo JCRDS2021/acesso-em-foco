@@ -82,6 +82,15 @@ class InscricaoTests(TestCase):
         self.assertEqual(Estudante.objects.filter(email="x@exemplo.com").count(), 1)
         self.assertEqual(insc.estudante.inscricoes.count(), 2)
 
+    def test_inscricao_nao_sobrescreve_dados_de_estudante_existente(self):
+        original = inscricao_concluida("seguro@exemplo.com", ano=2026).estudante
+        insc = services.iniciar_inscricao(2027)
+        invasor = {**DADOS, "email": "seguro@exemplo.com", "nome_completo": "Pessoa Falsa", "whatsapp": "11999999999"}
+        services.concluir_inscricao(insc, invasor, hoje=HOJE)
+        original.refresh_from_db()
+        self.assertEqual(original.nome_completo, "Maria da Silva")
+        self.assertEqual(original.whatsapp, "41912345678")
+
     def test_nao_conclui_duas_vezes(self):
         insc = inscricao_concluida()
         with self.assertRaises(services.ErroDeRegra):
@@ -117,6 +126,14 @@ class ParticipacaoEIndicadoresTests(TestCase):
         em_risco = services.estudantes_em_risco(2027)
         self.assertEqual([i.pk for i, _ in em_risco], [risco.pk])
         self.assertEqual(em_risco[0][1], 3)
+
+    def test_alerta_de_evasao_usa_numero_fixo_de_consultas(self):
+        for n in range(6):  # 6 estudantes com 3 faltas cada
+            insc = inscricao_concluida(f"e{n}@exemplo.com")
+            for i in range(3):
+                services.registrar_participacao(insc, HOJE - timedelta(days=i * 7), False, hoje=HOJE)
+        with self.assertNumQueries(2):  # não cresce com o número de estudantes
+            self.assertEqual(len(services.estudantes_em_risco(2027)), 6)
 
     def test_presenca_interrompe_sequencia_de_faltas(self):
         insc = inscricao_concluida()
