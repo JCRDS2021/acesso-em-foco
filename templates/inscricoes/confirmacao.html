@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titulo %}Inscrição enviada{% endblock %}
+{% block conteudo %}
+<div class="container py-5 text-center" style="max-width: 560px;">
+  <div class="selo-ok" aria-hidden="true">✓</div>
+  <h1 class="h3">Inscrição enviada, {{ nome }}!</h1>
+  <p class="lead">A equipe da ONG Em Foco vai entrar em contato com você pelo <strong>WhatsApp</strong> com as próximas orientações.</p>
+  <a class="btn btn-outline-acao mt-3" href="{% url 'inscricoes:inicio' %}">Voltar ao início</a>
+</div>
+{% endblock %}

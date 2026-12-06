@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block titulo %}Inscrição{% endblock %}
+{% block conteudo %}
+<div class="container py-4" style="max-width: 640px;">
+  <h1 class="h3">Inscrição · Turma {{ ano }}</h1>
+  <p class="text-muted">Todos os campos são obrigatórios.</p>
+
+  {% if erros %}
+    <div class="alert alert-danger" role="alert" id="resumo-erros">
+      {% if erros.geral %}{{ erros.geral }}{% else %}Confira os campos destacados abaixo.{% endif %}
+    </div>
+  {% endif %}
+
+  <form method="post" novalidate id="form-inscricao">
+    {% csrf_token %}
+
+    <div class="mb-3">
+      <label for="nome_completo" class="form-label">Nome completo</label>
+      <input type="text" class="form-control {% if erros.nome_completo %}is-invalid{% endif %}" id="nome_completo" name="nome_completo"
+             value="{{ valores.nome_completo }}" autocomplete="name" required maxlength="150"
+             {% if erros.nome_completo %}aria-describedby="erro-nome_completo"{% endif %}>
+      {% if erros.nome_completo %}<div class="invalid-feedback" id="erro-nome_completo">{{ erros.nome_completo }}</div>{% endif %}
+    </div>
+
+    <div class="mb-3">
+      <label for="email" class="form-label">E-mail</label>
+      <input type="email" class="form-control {% if erros.email %}is-invalid{% endif %}" id="email" name="email"
+             value="{{ valores.email }}" autocomplete="email" inputmode="email" required
+             {% if erros.email %}aria-describedby="erro-email"{% endif %}>
+      {% if erros.email %}<div class="invalid-feedback" id="erro-email">{{ erros.email }}</div>{% endif %}
+    </div>
+
+    <div class="mb-3">
+      <label for="whatsapp" class="form-label">WhatsApp (com DDD)</label>
+      <input type="tel" class="form-control {% if erros.whatsapp %}is-invalid{% endif %}" id="whatsapp" name="whatsapp"
+             value="{{ valores.whatsapp }}" autocomplete="tel" inputmode="tel" placeholder="(41) 91234-5678" required
+             {% if erros.whatsapp %}aria-describedby="erro-whatsapp"{% endif %}>
+      {% if erros.whatsapp %}<div class="invalid-feedback" id="erro-whatsapp">{{ erros.whatsapp }}</div>{% endif %}
+    </div>
+
+    <div class="mb-3">
+      <label for="data_nascimento" class="form-label">Data de nascimento</label>
+      <input type="date" class="form-control {% if erros.data_nascimento %}is-invalid{% endif %}" id="data_nascimento" name="data_nascimento"
+             value="{{ valores.data_nascimento }}" autocomplete="bday" required
+             aria-describedby="{% if erros.data_nascimento %}erro-data_nascimento{% else %}ajuda-idade{% endif %}">
+      {% if erros.data_nascimento %}
+        <div class="invalid-feedback" id="erro-data_nascimento">{{ erros.data_nascimento }}</div>
+      {% else %}
+        <div class="form-text" id="ajuda-idade">Idade mínima: {{ idade_minima }} anos.</div>
+      {% endif %}
+    </div>
+
+    <div class="mb-4">
+      <label for="escola_origem" class="form-label">Escola onde estuda ou estudou</label>
+      <input type="text" class="form-control {% if erros.escola_origem %}is-invalid{% endif %}" id="escola_origem" name="escola_origem"
+             value="{{ valores.escola_origem }}" required maxlength="150"
+             {% if erros.escola_origem %}aria-describedby="erro-escola_origem"{% endif %}>
+      {% if erros.escola_origem %}<div class="invalid-feedback" id="erro-escola_origem">{{ erros.escola_origem }}</div>{% endif %}
+    </div>
+
+    <button type="submit" class="btn btn-acao btn-lg w-100">Enviar inscrição</button>
+  </form>
+</div>
+{% endblock %}

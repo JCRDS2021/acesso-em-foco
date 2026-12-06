@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<section class="hero">
+  <div class="container">
+    <p class="hero-etiqueta">Turma {{ ano }} · 100% gratuito</p>
+    <h1>Seu caminho até a universidade começa aqui.</h1>
+    <p class="lead">Cursinho pré-vestibular gratuito para estudantes de escola pública, com foco no ENEM e no vestibular da UFPR.</p>
+    <a class="btn btn-acao btn-lg" href="{% url 'inscricoes:inscrever' %}">Quero me inscrever</a>
+    <p class="small mt-3 mb-0">Leva cerca de 2 minutos e funciona no celular.</p>
+  </div>
+</section>
+
+<section class="container py-5">
+  <h2 class="h4 mb-4">Como funciona</h2>
+  <ol class="passos">
+    <li><strong>Preencha seus dados</strong> no formulário curto.</li>
+    <li><strong>Receba a confirmação</strong> na hora, na tela.</li>
+    <li><strong>A equipe chama você no WhatsApp</strong> com as próximas orientações.</li>
+  </ol>
+</section>
+{% endblock %}

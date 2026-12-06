@@ -1,0 +1,28 @@
+{% extends "painel/base_painel.html" %}
+{% block titulo %}Chamada{% endblock %}
+{% block conteudo %}
+<div class="container py-4" style="max-width: 640px;">
+  <h1 class="h3 mb-3">Chamada</h1>
+  <form method="get" class="row g-2 mb-3 align-items-end">
+    <div class="col-8"><label for="data" class="form-label">Data da aula</label>
+      <input class="form-control" type="date" id="data" name="data" value="{{ dia|date:'Y-m-d' }}" max="{{ hoje|date:'Y-m-d' }}"></div>
+    <div class="col-4"><button class="btn btn-outline-acao w-100" style="min-height:48px" type="submit">Abrir</button></div>
+  </form>
+
+  <form method="post">{% csrf_token %}
+    <input type="hidden" name="data" value="{{ dia|date:'Y-m-d' }}">
+    <ul class="list-group mb-3">
+      {% for l in linhas %}
+        <li class="list-group-item">
+          <div class="form-check form-switch fs-5 m-0">
+            <input class="form-check-input" type="checkbox" role="switch" id="p{{ l.insc.pk }}" name="presente" value="{{ l.insc.pk }}" {% if l.presente %}checked{% endif %}>
+            <label class="form-check-label ms-2" for="p{{ l.insc.pk }}">{{ l.insc.estudante.nome_completo }}</label>
+          </div>
+        </li>
+      {% empty %}<li class="list-group-item text-muted">Nenhum estudante ativo.</li>{% endfor %}
+    </ul>
+    <p class="small text-muted">Ligado = presente. Desligue quem faltou.</p>
+    {% if linhas %}<button class="btn btn-acao btn-lg w-100" type="submit">Salvar chamada</button>{% endif %}
+  </form>
+</div>
+{% endblock %}
