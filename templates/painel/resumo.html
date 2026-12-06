@@ -1,0 +1,34 @@
+{% extends "painel/base_painel.html" %}
+{% block titulo %}Resumo{% endblock %}
+{% block conteudo %}
+<div class="container py-4">
+  <h1 class="h3 mb-4">Resumo · Turma {{ ind.ano }}</h1>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="cartao-indicador"><div class="valor">{{ ind.concluidas }}</div><div class="rotulo">Estudantes matriculados</div></div></div>
+    <div class="col-6 col-md-3"><div class="cartao-indicador"><div class="valor">{% if ind.taxa_conversao is None %}—{% else %}{{ ind.taxa_conversao|floatformat:"-1" }}%{% endif %}</div>
+      <div class="rotulo">Taxa de conversão<br><small>{{ ind.concluidas }} de {{ ind.iniciadas }} inscrições iniciadas</small></div></div></div>
+    <div class="col-6 col-md-3"><div class="cartao-indicador"><div class="valor">{% if ind.taxa_permanencia is None %}—{% else %}{{ ind.taxa_permanencia|floatformat:"-1" }}%{% endif %}</div>
+      <div class="rotulo">Taxa de permanência<br><small>{{ ind.ativos }} de {{ ind.concluidas }} seguem no curso</small></div></div></div>
+    <div class="col-6 col-md-3"><div class="cartao-indicador {% if ind.em_risco %}alerta{% endif %}"><div class="valor">{{ ind.em_risco }}</div><div class="rotulo">Em risco de evasão</div></div></div>
+  </div>
+
+  <h2 class="h5">Estudantes em risco de evasão</h2>
+  <p class="text-muted small">Ativos com faltas seguidas nas aulas mais recentes.</p>
+  {% if em_risco %}
+  <div class="tabela-painel table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th scope="col">Estudante</th><th scope="col">Faltas seguidas</th><th scope="col"><span class="visually-hidden">Ações</span></th></tr></thead>
+      <tbody>
+      {% for insc, faltas in em_risco %}
+        <tr><td>{{ insc.estudante.nome_completo }}</td><td>{{ faltas }}</td>
+            <td class="text-end"><a class="btn btn-sm btn-verde" href="{% url 'painel:estudante' insc.pk %}">Ver e contatar</a></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="alert alert-success">Nenhum estudante em risco no momento.</p>
+  {% endif %}
+</div>
+{% endblock %}
