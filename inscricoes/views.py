@@ -1,5 +1,6 @@
 from django.conf import settings
-from django.http import HttpResponse
+from django.db import connection
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
 from django.views.decorators.http import require_http_methods
@@ -78,3 +79,16 @@ def service_worker(request):
     resposta = HttpResponse(render_to_string("sw.js"), content_type="application/javascript")
     resposta["Cache-Control"] = "no-cache"
     return resposta
+
+
+def saude(request):
+    """Verificação de saúde para monitoramento: responde 200 se o site e o banco estão no ar.
+
+    Não cria sessão nem registros (o monitor chama esta rota a cada poucos minutos).
+    """
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1")
+    except Exception:
+        return JsonResponse({"status": "erro", "banco": "indisponivel"}, status=503)
+    return JsonResponse({"status": "ok", "banco": "ok"})
