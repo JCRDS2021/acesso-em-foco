@@ -92,7 +92,7 @@ def validar_dados_estudante(dados, ano_turma, hoje=None):
 def concluir_inscricao(inscricao, dados, hoje=None):
     """Valida os dados e, se tudo estiver certo, grava o estudante e conclui a inscrição."""
     if inscricao.status == Inscricao.Status.CONCLUIDA:
-        raise ErroDeRegra({"__all__": "Esta inscrição já foi concluída."})
+        raise ErroDeRegra({"geral": "Esta inscrição já foi concluída."})
 
     limpos, erros = validar_dados_estudante(dados, inscricao.ano_turma, hoje)
     if erros:
@@ -122,7 +122,7 @@ def concluir_inscricao(inscricao, dados, hoje=None):
 
 def registrar_participacao(inscricao, data_aula, presente, hoje=None):
     if inscricao.status != Inscricao.Status.CONCLUIDA:
-        raise ErroDeRegra({"__all__": "Só inscrições concluídas têm participação."})
+        raise ErroDeRegra({"geral": "Só inscrições concluídas têm participação."})
     if data_aula > (hoje or date.today()):
         raise ErroDeRegra({"data_aula": "A data da aula não pode ser no futuro."})
     registro, _ = Participacao.objects.update_or_create(
