@@ -14,3 +14,10 @@
     campo.value = t;
   });
 })();
+
+// PWA: registra o service worker (cache das telas essenciais)
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("/sw.js").catch(function () { /* sem suporte: o site segue normal */ });
+  });
+}

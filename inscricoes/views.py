@@ -1,5 +1,7 @@
 from django.conf import settings
+from django.http import HttpResponse
 from django.shortcuts import redirect, render
+from django.template.loader import render_to_string
 from django.views.decorators.http import require_http_methods
 
 from . import services
@@ -56,3 +58,15 @@ def confirmacao(request):
     if not nome:
         return redirect("inscricoes:inicio")
     return render(request, "inscricoes/confirmacao.html", {"nome": nome})
+
+
+def offline(request):
+    """Tela mostrada pelo service worker quando não há internet."""
+    return render(request, "inscricoes/offline.html")
+
+
+def service_worker(request):
+    """Serve o service worker na raiz do site (precisa estar na raiz para controlar todas as telas)."""
+    resposta = HttpResponse(render_to_string("sw.js"), content_type="application/javascript")
+    resposta["Cache-Control"] = "no-cache"
+    return resposta
