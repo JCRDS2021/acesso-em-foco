@@ -13,6 +13,10 @@
 
   <form method="post" novalidate id="form-inscricao">
     {% csrf_token %}
+    <div class="campo-armadilha" aria-hidden="true">
+      <label for="site_url">Não preencha este campo</label>
+      <input type="text" id="site_url" name="site_url" tabindex="-1" autocomplete="off">
+    </div>
 
     <div class="mb-3">
       <label for="nome_completo" class="form-label">Nome completo</label>

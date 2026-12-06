@@ -34,6 +34,14 @@ def inscrever(request):
     erros = {}
 
     if request.method == "POST":
+        # Honeypot: campo invisível que pessoas não preenchem, mas robôs sim.
+        # Descarta sem avisar (para não ensinar o robô) e não conta na taxa de conversão.
+        if request.POST.get("site_url"):
+            inscricao.delete()
+            request.session.pop(SESSAO_CHAVE, None)
+            request.session["confirmacao_nome"] = "estudante"
+            return redirect("inscricoes:confirmacao")
+
         valores = {c: request.POST.get(c, "").strip() for c in CAMPOS}
         try:
             services.concluir_inscricao(inscricao, valores)

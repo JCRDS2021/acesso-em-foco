@@ -50,3 +50,9 @@ class InscricaoPublicaTests(TestCase):
         self.client.post(reverse("inscricoes:inscrever"), DADOS)
         self.client.get(reverse("inscricoes:inscrever"))
         self.assertEqual(Inscricao.objects.filter(status="iniciada").count(), 1)
+
+    def test_robo_que_preenche_campo_armadilha_nao_gera_cadastro(self):
+        self.client.get(reverse("inscricoes:inscrever"))
+        self.client.post(reverse("inscricoes:inscrever"), {**DADOS, "site_url": "http://spam.exemplo"})
+        self.assertEqual(Estudante.objects.count(), 0)
+        self.assertEqual(Inscricao.objects.count(), 0)  # nem infla a taxa de conversão
