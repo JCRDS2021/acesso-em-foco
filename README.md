@@ -99,4 +99,4 @@ Camadas: apresentação (views + templates) → regras de negócio (`inscricoes/
 
 ## Autor e licença
 
-Projeto acadêmico (ADS) desenvolvido para a ONG Em Foco. Defina a licença antes de tornar o repositório público.
+Projeto acadêmico (ADS) desenvolvido para a ONG Em Foco.
